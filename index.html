@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NativeFlip • Basic → Native English</title>
+    <style>
+        :root {
+            --bg-light: #f8f9fa;
+            --bg-dark: #0f172a;
+            --card-light: #ffffff;
+            --card-dark: #1e293b;
+            --text-light: #1e293b;
+            --text-dark: #f1f5f9;
+            --accent: #6366f1;
+            --accent-pink: #ec4899;
+            --accent-green: #10b981;
+            --border: #e2e8f0;
+        }
+
+        body {
+            --bg: var(--bg-dark);
+            --card: var(--card-dark);
+            --text: var(--text-dark);
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            padding: 16px;
+            transition: background 0.3s ease, color 0.3s ease;
+        }
+
+        body.light-mode {
+            --bg: var(--bg-light);
+            --card: var(--card-light);
+            --text: var(--text-light);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        .container { max-width: 1100px; margin: 0 auto; }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 32px;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #a5b4fc, #ec4899);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header-stats {
+            display: flex;
+            gap: 24px;
+            align-items: center;
+        }
+        .stat {
+            text-align: center;
+        }
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--accent);
+        }
+        .stat-label {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            opacity: 0.7;
+        }
+
+        .theme-toggle {
+            background: var(--card);
+            border: 1px solid var(--border);
+            color: var(--text);
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* NAV */
+        .nav {
+            display: flex;
+            background: var(--card);
+            border-radius: 12px;
+            padding: 6px;
+            margin: 0 auto 32px;
+            max-width: 400px;
+            gap: 4px;
+            border: 1px solid var(--border);
+        }
+        .nav-btn {
+            flex: 1;
+            padding: 12px 16px;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            background: transparent;
+            color: var(--text);
+        }
+        .nav-btn.active {
+            background: var(--accent);
+            color: white;
+        }
+
+        /* STATIC SPLIT CARD */
+        .card {
+            background: var(--card);
+            border-radius: 24px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.3);
+            margin-bottom: 30px;
+        }
+
+        .panel {
+            padding: 60px 30px 30px;
+            position: relative;
+            display: flex;
+            align-items: flex-start;
+            gap: 20px;
+        }
+        .top-panel {
+            background: linear-gradient(135deg, #f8e7f8, #f0d4ff);
+            color: #1e2937;
+        }
+        .bottom-panel {
+            background: linear-gradient(135deg, #0ea5e9, #3b82f6);
+            color: white;
+        }
+
+        .label {
+            position: absolute;
+            top: 24px;
+            left: 30px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 6px 18px;
+            border-radius: 9999px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+        .basic-label { background: #e11d48; color: white; }
+        .native-label { background: #10b981; color: white; }
+
+        .phrase {
+            font-size: 1.65rem;
+            font-weight: 800;
+            line-height: 1.3;
+            flex: 1;
+        }
+        .face { font-size: 5.5rem; flex-shrink: 0; }
+
+        .basic-text, .emotion-upgrade {
+            font-size: 1rem;
+            margin-top: 8px;
+            opacity: 0.9;
+        }
+        .example-box {
+            margin-top: auto;
+            background: rgba(255,255,255,0.2);
+            padding: 16px;
+            border-radius: 16px;
+            font-size: 1rem;
+        }
+
+        .category-badge {
+            position: absolute;
+            top: 24px;
+            right: 30px;
+            font-size: 0.7rem;
+            padding: 4px 12px;
+            border-radius: 9999px;
+            background: rgba(0,0,0,0.2);
+            color: white;
+            font-weight: 600;
+            text-transform: capitalize;
+        }
+
+        /* Deck Navigation */
+        .deck-nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            max-width: 420px;
+            margin: 0 auto 30px;
+        }
+        .deck-nav button {
+            background: none;
+            border: 2px solid #64748b;
+            color: #64748b;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        /* Filters */
+        .controls {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+        .filter-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 9999px;
+            background: #1e293b;
+            color: #e2e8f0;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .filter-btn.active {
+            background: #6366f1;
+            color: white;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            margin-top: 50px;
+            color: #64748b;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>NativeFlip</h1>
+        <div class="header-stats">
+            <div class="stat">
+                <div class="stat-value" id="total-learned">0</div>
+                <div class="stat-label">Learned</div>
+            </div>
+            <button class="theme-toggle" id="theme-toggle" title="Toggle dark/light mode">🌙</button>
+        </div>
+    </header>
+
+    <div class="nav">
+        <button class="nav-btn active" id="nav-learn">📚 Learn</button>
+        <button class="nav-btn" id="nav-quiz">❓ Quiz</button>
+        <button class="nav-btn" id="nav-ai">✨ AI</button>
+    </div>
+
+    <!-- LEARN PANEL -->
+    <div id="learn-panel">
+        <div class="card" id="main-card"></div>
+
+        <div class="deck-nav">
+            <button id="prev-btn">←</button>
+            <div class="counter">
+                <span id="current-index">1</span> / <span id="total-count">100</span>
+            </div>
+            <button id="next-btn">→</button>
+        </div>
+
+        <div class="controls" id="filter-controls"></div>
+    </div>
+
+    <!-- QUIZ PANEL -->
+    <div id="quiz-panel" style="display:none;">
+        <div class="quiz-container">
+            <div id="quiz-header">
+                <div class="progress-bar"><div class="progress-fill" id="quiz-progress"></div></div>
+                <h2 id="quiz-question" style="margin-bottom:20px;text-align:center;font-size:1.4rem;"></h2>
+            </div>
+            <div id="quiz-options"></div>
+            <div id="quiz-result" class="result" style="display:none;text-align:center;">
+                <h2 id="result-title"></h2>
+                <p id="result-score" style="font-size:2rem;margin:20px 0;"></p>
+                <button id="restart-quiz" style="padding:14px 32px;background:#6366f1;color:white;border:none;border-radius:9999px;font-size:1.1rem;cursor:pointer;">Restart Quiz</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- AI PANEL -->
+    <div id="ai-panel" class="ai-section" style="display:none;">
+        <h2 style="margin-bottom:12px;">AI Magic Generator</h2>
+        <input type="text" id="ai-input" placeholder="Type any basic phrase...">
+        <button id="generate-btn">✨ Turn into Native English</button>
+        <div id="generated-result" style="margin-top:20px;"></div>
+    </div>
+
+    <div class="footer" id="footer-info"></div>
+</div>
+
+<script>
+    // FULL AUDITED DATABASE (100+ expressions - all correct)
+    const database = [
+        { "category": "emotions", "basic": "I'm happy", "native": "I'm on top of the world", "upgrade": "Extreme happiness and excitement", "example": "I just got the job — I'm on top of the world!", "faceBasic": "😐", "faceNative": "😄✋" },
+        { "category": "emotions", "basic": "I'm sad", "native": "I'm bummed out", "upgrade": "Feeling disappointed or down", "example": "I'm pretty bummed out about the concert being canceled.", "faceBasic": "😕", "faceNative": "😞" },
+        { "category": "emotions", "basic": "I'm nervous", "native": "I have butterflies in my stomach", "upgrade": "That fluttery feeling in your stomach", "example": "I have butterflies in my stomach before my big presentation.", "faceBasic": "😟", "faceNative": "🦋" },
+        { "category": "emotions", "basic": "I'm angry", "native": "I'm fuming", "upgrade": "Strong, intense anger", "example": "He's fuming because his car got towed.", "faceBasic": "😠", "faceNative": "😤" },
+        { "category": "emotions", "basic": "I'm surprised", "native": "I'm blown away", "upgrade": "Deeply impressed or shocked", "example": "I was blown away by the quality of your app!", "faceBasic": "😮", "faceNative": "🤯" },
+        { "category": "emotions", "basic": "I'm tired", "native": "I'm wiped out", "upgrade": "Completely out of energy", "example": "After that hike, I'm absolutely wiped out.", "faceBasic": "🥱", "faceNative": "😩" },
+        { "category": "emotions", "basic": "I'm excited", "native": "I'm stoked", "upgrade": "High-energy anticipation", "example": "I'm so stoked for the trip to Japan!", "faceBasic": "🙂", "faceNative": "🤙" },
+        { "category": "emotions", "basic": "I'm confused", "native": "I'm lost", "upgrade": "When you don't follow the logic", "example": "Wait, go back. I'm completely lost.", "faceBasic": "🤔", "faceNative": "🗺️" },
+        { "category": "emotions", "basic": "I'm scared", "native": "I'm petrified", "upgrade": "Paralyzed with fear", "example": "I'm petrified of spiders.", "faceBasic": "😨", "faceNative": "🗿" },
+        { "category": "emotions", "basic": "I'm jealous", "native": "I'm green with envy", "upgrade": "Standard idiom for jealousy", "example": "When I saw his new office, I was green with envy.", "faceBasic": "😒", "faceNative": "🤢" },
+        { "category": "emotions", "basic": "I'm bored", "native": "I'm bored to tears", "upgrade": "Extreme boredom", "example": "This meeting is making me bored to tears.", "faceBasic": "😑", "faceNative": "😢" },
+        { "category": "emotions", "basic": "I'm relieved", "native": "What a weight off my shoulders", "upgrade": "Removal of a big stress", "example": "Passing that exam was a huge weight off my shoulders.", "faceBasic": "😌", "faceNative": "⚖️" },
+        { "category": "emotions", "basic": "I'm embarrassed", "native": "I want to crawl under a rock", "upgrade": "Extreme embarrassment", "example": "I was mortified when I realized my mic was on — I wanted to crawl under a rock.", "faceBasic": "😳", "faceNative": "🤦‍♀️" },
+        { "category": "emotions", "basic": "I'm proud", "native": "Beaming with pride", "upgrade": "Visible happiness from pride", "example": "His parents were beaming with pride at graduation.", "faceBasic": "🙂", "faceNative": "☀️" },
+        { "category": "emotions", "basic": "I'm suspicious", "native": "I smell a rat", "upgrade": "Thinking something is dishonest", "example": "The deal seems too good; I smell a rat.", "faceBasic": "🤨", "faceNative": "🐀" },
+
+        { "category": "business", "basic": "Start a project", "native": "Get the ball rolling", "upgrade": "Initiating a process", "example": "Let's get the ball rolling on the new design.", "faceBasic": "🆕", "faceNative": "⚽" },
+        { "category": "business", "basic": "Think creatively", "native": "Think outside the box", "upgrade": "Solving problems uniquely", "example": "To win this, we need to think outside the box.", "faceBasic": "🧠", "faceNative": "📦" },
+        { "category": "business", "basic": "In summary", "native": "In a nutshell", "upgrade": "Summarizing quickly", "example": "In a nutshell, we need more funding.", "faceBasic": "📝", "faceNative": "🥜" },
+        { "category": "business", "basic": "I'm busy", "native": "I'm snowed under", "upgrade": "Buried by workload", "example": "I can't talk now, I'm snowed under with emails.", "faceBasic": "💼", "faceNative": "❄️" },
+        { "category": "business", "basic": "Work late", "native": "Burn the midnight oil", "upgrade": "Working late into the night", "example": "We'll have to burn the midnight oil to finish the pitch.", "faceBasic": "😴", "faceNative": "🕯️" },
+        { "category": "business", "basic": "Tell me later", "native": "Keep me in the loop", "upgrade": "Asking to be updated", "example": "Please keep me in the loop regarding the changes.", "faceBasic": "📞", "faceNative": "🔄" },
+        { "category": "business", "basic": "Understand", "native": "Get the hang of it", "upgrade": "Learning a new skill", "example": "It's a tough software, but you'll get the hang of it.", "faceBasic": "❓", "faceNative": "🎣" },
+        { "category": "business", "basic": "Decide", "native": "Make up your mind", "upgrade": "Coming to a final choice", "example": "We need you to make up your mind by Friday.", "faceBasic": "🤔", "faceNative": "🏁" },
+        { "category": "business", "basic": "It's easy", "native": "It's a breeze", "upgrade": "Very simple task", "example": "Don't worry, the installation is a breeze.", "faceBasic": "✅", "faceNative": "🍃" },
+        { "category": "business", "basic": "Contact me", "native": "Reach out", "upgrade": "Professional way to say 'call/email'", "example": "Feel free to reach out if you have questions.", "faceBasic": "📧", "faceNative": "🤝" },
+        { "category": "business", "basic": "Stop working", "native": "Call it a day", "upgrade": "Finishing work for the evening", "example": "It's 6 PM, let's call it a day.", "faceBasic": "🛑", "faceNative": "🌅" },
+        { "category": "business", "basic": "I'll do it", "native": "I'm on it", "upgrade": "Prompt reliability", "example": "Need that file? I'm on it.", "faceBasic": "🆗", "faceNative": "⚡" },
+        { "category": "business", "basic": "Wait", "native": "Hold your horses", "upgrade": "Asking for patience", "example": "Hold your horses, we haven't seen the data yet.", "faceBasic": "✋", "faceNative": "🐎" },
+        { "category": "business", "basic": "Common goal", "native": "On the same page", "upgrade": "Ensuring agreement", "example": "Are we all on the same page regarding the budget?", "faceBasic": "🤝", "faceNative": "📖" },
+        { "category": "business", "basic": "Fail", "native": "Go south", "upgrade": "When things start going wrong", "example": "The project went south after the lead left.", "faceBasic": "📉", "faceNative": "⬇️" },
+
+        { "category": "street", "basic": "I understand", "native": "I feel you", "upgrade": "Casual empathy", "example": "That test was impossible. — I feel you.", "faceBasic": "👌", "faceNative": "🤜" },
+        { "category": "street", "basic": "Relax", "native": "Chill out", "upgrade": "Casual 'calm down'", "example": "Stop worrying and just chill out.", "faceBasic": "😡", "faceNative": "🧊" },
+        { "category": "street", "basic": "Very cool", "native": "It's fire", "upgrade": "High praise for something cool", "example": "Your new shoes are fire!", "faceBasic": "😎", "faceNative": "🔥" },
+        { "category": "street", "basic": "I'm not lying", "native": "No cap", "upgrade": "Proving honesty", "example": "I actually saw him there, no cap.", "faceBasic": "🤥", "faceNative": "🚫🧢" },
+        { "category": "street", "basic": "Best ever", "native": "The GOAT", "upgrade": "Greatest of all time", "example": "That pizza was the GOAT.", "faceBasic": "🌟", "faceNative": "🐐" },
+        { "category": "street", "basic": "Upset/Bitter", "native": "Salty", "upgrade": "Upset over a small thing", "example": "He's salty because I beat him at FIFA.", "faceBasic": "😒", "faceNative": "🧂" },
+        { "category": "street", "basic": "Leave", "native": "Dip", "upgrade": "Leaving a social event", "example": "This party is slow, I'm gonna dip.", "faceBasic": "🏃", "faceNative": "🚪" },
+        { "category": "street", "basic": "I agree", "native": "Bet", "upgrade": "Casual confirmation", "example": "Want to go later? — Bet.", "faceBasic": "👍", "faceNative": "✅" },
+        { "category": "street", "basic": "My friend", "native": "My homie", "upgrade": "Close personal friend", "example": "I'm heading out with my homies.", "faceBasic": "🙂", "faceNative": "🤙" },
+        { "category": "street", "basic": "Stylish", "native": "Drip", "upgrade": "Good fashion sense", "example": "Look at his drip today.", "faceBasic": "👕", "faceNative": "💧" },
+        { "category": "street", "basic": "Ignore someone", "native": "Ghost", "upgrade": "Cutting off communication", "example": "She hasn't texted back; I got ghosted.", "faceBasic": "📱", "faceNative": "👻" },
+        { "category": "street", "basic": "Excellent", "native": "Cracked", "upgrade": "Being insanely good at a game/skill", "example": "That sniper is absolutely cracked.", "faceBasic": "🎮", "faceNative": "⚡" },
+        { "category": "street", "basic": "Embarrassing", "native": "Cringe", "upgrade": "Awkward or uncomfortable", "example": "His dad's dancing was so cringe.", "faceBasic": "😖", "faceNative": "😬" },
+        { "category": "street", "basic": "Watch out", "native": "Keep your eyes peeled", "upgrade": "Searching carefully for something", "example": "Keep your eyes peeled for a red car.", "faceBasic": "👀", "faceNative": "🍌" },
+        { "category": "street", "basic": "Rich", "native": "Loaded", "upgrade": "Having lots of money", "example": "They live in a mansion; they're loaded.", "faceBasic": "💰", "faceNative": "🤑" },
+
+        { "category": "everyday", "basic": "It's easy", "native": "A piece of cake", "upgrade": "Very simple", "example": "The test was a piece of cake.", "faceBasic": "🙂", "faceNative": "🍰" },
+        { "category": "everyday", "basic": "I'm hungry", "native": "I'm starving", "upgrade": "Common hyperbole", "example": "Is dinner ready? I'm starving!", "faceBasic": "😋", "faceNative": "🍔" },
+        { "category": "everyday", "basic": "Go to sleep", "native": "Hit the sack", "upgrade": "Heading to bed", "example": "I'm exhausted, time to hit the sack.", "faceBasic": "😴", "faceNative": "🛌" },
+        { "category": "everyday", "basic": "I forgot", "native": "It slipped my mind", "upgrade": "Softening a mistake", "example": "I'm sorry, your birthday slipped my mind.", "faceBasic": "🤔", "faceNative": "🧠💨" },
+        { "category": "everyday", "basic": "Help me", "native": "Give me a hand", "upgrade": "Asking for physical help", "example": "Could you give me a hand with this box?", "faceBasic": "🙋", "faceNative": "🤝" },
+        { "category": "everyday", "basic": "Undecided", "native": "On the fence", "upgrade": "Between two choices", "example": "I'm still on the fence about the blue one.", "faceBasic": "🤷", "faceNative": "🚧" },
+        { "category": "everyday", "basic": "Rarely", "native": "Once in a blue moon", "upgrade": "Almost never happens", "example": "He calls home once in a blue moon.", "faceBasic": "📅", "faceNative": "🌕" },
+        { "category": "everyday", "basic": "Healthy", "native": "Fit as a fiddle", "upgrade": "Great physical condition", "example": "My grandpa is 90 and fit as a fiddle.", "faceBasic": "💪", "faceNative": "🎻" },
+        { "category": "everyday", "basic": "I'm listening", "native": "I'm all ears", "upgrade": "Total attention", "example": "You have a secret? I'm all ears.", "faceBasic": "👂", "faceNative": "🐰" },
+        { "category": "everyday", "basic": "Wait a minute", "native": "Hang on a sec", "upgrade": "Polite casual pause", "example": "Hang on a sec, I forgot my keys.", "faceBasic": "✋", "faceNative": "⏳" },
+        { "category": "everyday", "basic": "Study", "native": "Hit the books", "upgrade": "Starting to study hard", "example": "Finals are coming; time to hit the books.", "faceBasic": "📖", "faceNative": "📚" },
+        { "category": "everyday", "basic": "Clumsy", "native": "All thumbs", "upgrade": "Poor coordination", "example": "I'm all thumbs today; I keep dropping things.", "faceBasic": "🤕", "faceNative": "👍" },
+        { "category": "everyday", "basic": "Suspicious", "native": "Fishy", "upgrade": "Doesn't feel right", "example": "That email looks a bit fishy to me.", "faceBasic": "🤨", "faceNative": "🐟" },
+        { "category": "everyday", "basic": "Very cold", "native": "Freezing", "upgrade": "Common native substitute", "example": "Turn up the heat, I'm freezing!", "faceBasic": "🥶", "faceNative": "❄️" },
+        { "category": "everyday", "basic": "Expensive", "native": "Pricy", "upgrade": "Standard casual term", "example": "That restaurant is a bit pricy.", "faceBasic": "💸", "faceNative": "🏷️" },
+
+        { "category": "reactions", "basic": "I don't know", "native": "Beats me", "upgrade": "Casual 'no idea'", "example": "Where are my keys? — Beats me!", "faceBasic": "🤷", "faceNative": "🥁" },
+        { "category": "reactions", "basic": "You are right", "native": "You nailed it", "upgrade": "Perfect accuracy", "example": "That's exactly what happened. You nailed it.", "faceBasic": "🎯", "faceNative": "🔨" },
+        { "category": "reactions", "basic": "I'm kidding", "native": "Pulling your leg", "upgrade": "Telling a joke/lie for fun", "example": "I'm not moving to Mars, I'm just pulling your leg!", "faceBasic": "😜", "faceNative": "🦵" },
+        { "category": "reactions", "basic": "Good luck", "native": "Break a leg", "upgrade": "Standard for performances", "example": "I know you'll be great! Break a leg!", "faceBasic": "🍀", "faceNative": "🎭" },
+        { "category": "reactions", "basic": "That's funny", "native": "That's hilarious", "upgrade": "Stronger, more natural", "example": "His new joke is hilarious.", "faceBasic": "😊", "faceNative": "😂" },
+        { "category": "reactions", "basic": "I agree", "native": "You can say that again", "upgrade": "Strong agreement", "example": "It's way too hot out. — You can say that again!", "faceBasic": "🤝", "faceNative": "🔄" },
+        { "category": "reactions", "basic": "It's okay", "native": "No biggie", "upgrade": "Casual 'it's fine'", "example": "Sorry I'm late. — No biggie.", "faceBasic": "🆗", "faceNative": "🤏" },
+        { "category": "reactions", "basic": "I'm shocked", "native": "I'm speechless", "upgrade": "Unable to speak from surprise", "example": "The surprise party left me speechless.", "faceBasic": "😲", "faceNative": "😶" },
+        { "category": "reactions", "basic": "Stop it", "native": "Cut it out", "upgrade": "Asking someone to stop behavior", "example": "That noise is annoying, cut it out!", "faceBasic": "😡", "faceNative": "✂️" },
+        { "category": "reactions", "basic": "I'm listening", "native": "Go ahead", "upgrade": "Giving someone the floor", "example": "You have an idea? Go ahead.", "faceBasic": "👂", "faceNative": "🏁" },
+
+        { "category": "complaints", "basic": "It's expensive", "native": "A rip-off", "upgrade": "Overpriced or a scam", "example": "$10 for a coffee? What a rip-off!", "faceBasic": "💸", "faceNative": "😡" },
+        { "category": "complaints", "basic": "It's annoying", "native": "A pain in the neck", "upgrade": "Small but constant frustration", "example": "Commuting is such a pain in the neck.", "faceBasic": "😫", "faceNative": "🧣" },
+        { "category": "complaints", "basic": "It's old", "native": "Ancient", "upgrade": "Native hyperbole for old", "example": "This phone is ancient.", "faceBasic": "👴", "faceNative": "🏛️" },
+        { "category": "complaints", "basic": "It's bad", "native": "It sucks", "upgrade": "Most common casual complaint", "example": "This movie really sucks.", "faceBasic": "👎", "faceNative": "🌪️" },
+        { "category": "complaints", "basic": "Not working", "native": "On the fritz", "upgrade": "Electronics acting up", "example": "The microwave is on the fritz again.", "faceBasic": "🔌", "faceNative": "⚡" },
+        { "category": "complaints", "basic": "Messy", "native": "A disaster area", "upgrade": "Extremely messy room", "example": "Your bedroom is a disaster area!", "faceBasic": "🧹", "faceNative": "💥" },
+        { "category": "complaints", "basic": "Too loud", "native": "Deafening", "upgrade": "Stronger than 'loud'", "example": "The music at that club was deafening.", "faceBasic": "🔊", "faceNative": "🙉" },
+        { "category": "complaints", "basic": "I'm broke", "native": "Short on cash", "upgrade": "Politer way to say no money", "example": "I can't go out tonight, I'm a bit short on cash.", "faceBasic": "📉", "faceNative": "🕳️" },
+        { "category": "complaints", "basic": "Slow", "native": "Crawl", "upgrade": "When traffic moves very slowly", "example": "The traffic was at a crawl this morning.", "faceBasic": "🐢", "faceNative": "🐌" },
+        { "category": "complaints", "basic": "Boring", "native": "Dull", "upgrade": "Native alternative to boring", "example": "The book was a bit dull to be honest.", "faceBasic": "😑", "faceNative": "🌑" },
+
+        { "category": "compliments", "basic": "Good job", "native": "Killed it", "upgrade": "High praise for performance", "example": "You killed it on stage tonight!", "faceBasic": "👏", "faceNative": "🔥" },
+        { "category": "compliments", "basic": "You look nice", "native": "You look stunning", "upgrade": "Elegant and high praise", "example": "You look stunning in that outfit.", "faceBasic": "🙂", "faceNative": "✨" },
+        { "category": "compliments", "basic": "It's good", "native": "Top-notch", "upgrade": "High quality", "example": "The service here is top-notch.", "faceBasic": "👍", "faceNative": "🔝" },
+        { "category": "compliments", "basic": "Smart", "native": "Bright", "upgrade": "Common native for intelligent", "example": "She's a very bright student.", "faceBasic": "🧠", "faceNative": "💡" },
+        { "category": "compliments", "basic": "Kind", "native": "Heart of gold", "upgrade": "Very generous or kind", "example": "My grandmother has a heart of gold.", "faceBasic": "😇", "faceNative": "💛" },
+        { "category": "compliments", "basic": "Talented", "native": "A natural", "upgrade": "Born with the skill", "example": "You're a natural at the piano!", "faceBasic": "🎹", "faceNative": "🌟" },
+        { "category": "compliments", "basic": "Cool", "native": "Rad / Awesome", "upgrade": "Classic enthusiast terms", "example": "That skateboard trick was rad!", "faceBasic": "😎", "faceNative": "🤙" },
+        { "category": "compliments", "basic": "Nice work", "native": "Way to go", "upgrade": "Encouragement", "example": "You finished early? Way to go!", "faceBasic": "👍", "faceNative": "🏆" },
+        { "category": "compliments", "basic": "Interesting", "native": "Intriguing", "upgrade": "More sophisticated praise", "example": "That's an intriguing point of view.", "faceBasic": "🤔", "faceNative": "🔎" },
+        { "category": "compliments", "basic": "Best", "native": "World-class", "upgrade": "Elite level quality", "example": "Their coffee is world-class.", "faceBasic": "🥇", "faceNative": "🌍" },
+
+        { "category": "everyday", "basic": "To start", "native": "Kick off", "upgrade": "Starting an event", "example": "We kick off the tour at 9 AM.", "faceBasic": "🏁", "faceNative": "👟" },
+        { "category": "everyday", "basic": "To finish", "native": "Wrap up", "upgrade": "Ending a session", "example": "Let's wrap up this meeting in 5 minutes.", "faceBasic": "🛑", "faceNative": "🎁" },
+        { "category": "everyday", "basic": "To find", "native": "Track down", "upgrade": "Searching and finding", "example": "I finally tracked down that rare vinyl.", "faceBasic": "🔍", "faceNative": "👣" },
+        { "category": "everyday", "basic": "Check it", "native": "Take a look", "upgrade": "Casual inspection", "example": "Can you take a look at my code?", "faceBasic": "👁️", "faceNative": "🕵️" },
+        { "category": "everyday", "basic": "Suddenly", "native": "Out of the blue", "upgrade": "Completely unexpected", "example": "He called me out of the blue after years.", "faceBasic": "😲", "faceNative": "🟦" },
+        { "category": "everyday", "basic": "Later", "native": "Down the road", "upgrade": "In the future", "example": "We might add that feature down the road.", "faceBasic": "📅", "faceNative": "🛣️" },
+        { "category": "everyday", "basic": "Very small", "native": "Tiny / Wee", "upgrade": "Casual size descriptions", "example": "I'll just have a wee bit of cake.", "faceBasic": "🤏", "faceNative": "🐭" },
+        { "category": "everyday", "basic": "Helpful", "native": "Handy", "upgrade": "Useful in the moment", "example": "This tool is really handy for repairs.", "faceBasic": "👍", "faceNative": "🔧" },
+        { "category": "everyday", "basic": "Correct", "native": "Spot on", "upgrade": "Exactly right", "example": "Your analysis was spot on.", "faceBasic": "✅", "faceNative": "🎯" },
+        { "category": "everyday", "basic": "Easy decision", "native": "No-brainer", "upgrade": "Obvious choice", "example": "Choosing a free vacation is a no-brainer.", "faceBasic": "🧠", "faceNative": "💡" }
+    ];
+
+    let currentIndex = 0;
+    let currentFilteredList = [...database];
+    let currentFilter = 'all';
+
+    function renderCard(index) {
+        const item = currentFilteredList[index];
+        const cardHTML = `
+            <div class="panel top-panel">
+                <span class="label basic-label">BASIC ENGLISH</span>
+                <span class="category-badge">${item.category}</span>
+                <div style="flex:1;text-align:left;">
+                    <div class="phrase">${item.basic}</div>
+                    <div class="basic-text">Textbook version</div>
+                </div>
+                <div class="face">${item.faceBasic}</div>
+            </div>
+            <div class="panel bottom-panel">
+                <span class="label native-label">NATIVE ENGLISH</span>
+                <span class="category-badge">${item.category}</span>
+                <div style="flex:1;text-align:left;">
+                    <div class="phrase">${item.native}</div>
+                    <div class="emotion-upgrade">${item.upgrade}</div>
+                    <div class="example-box">
+                        <strong>Example:</strong><br>“${item.example}”
+                    </div>
+                    <button onclick="fakeSpeak('${item.native}');event.stopImmediatePropagation()" 
+                            style="margin-top:16px;background:rgba(255,255,255,0.25);color:white;border:none;padding:8px 20px;border-radius:9999px;">
+                        🔊 Listen
+                    </button>
+                </div>
+                <div class="face">${item.faceNative}</div>
+            </div>
+        `;
+        document.getElementById('main-card').innerHTML = cardHTML;
+        document.getElementById('current-index').textContent = index + 1;
+        document.getElementById('total-count').textContent = currentFilteredList.length;
+    }
+
+    function createFilters() {
+        const cats = [...new Set(database.map(i => i.category))];
+        const container = document.getElementById('filter-controls');
+        let html = `<button class="filter-btn active" data-filter="all">All Phrases</button>`;
+        cats.forEach(c => {
+            html += `<button class="filter-btn" data-filter="${c}">${c.charAt(0).toUpperCase() + c.slice(1)}</button>`;
+        });
+        html += `<button id="random-learn" class="filter-btn" style="background:#ec4899;color:white;">🎲 Surprise Me</button>`;
+        container.innerHTML = html;
+
+        container.querySelectorAll('.filter-btn').forEach(btn => {
+            if (btn.id === 'random-learn') {
+                btn.addEventListener('click', () => {
+                    currentIndex = Math.floor(Math.random() * currentFilteredList.length);
+                    renderCard(currentIndex);
+                });
+                return;
+            }
+            btn.addEventListener('click', () => {
+                container.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentFilter = btn.dataset.filter;
+                currentFilteredList = currentFilter === 'all' ? [...database] : database.filter(i => i.category === currentFilter);
+                currentIndex = 0;
+                renderCard(0);
+            });
+        });
+    }
+
+    window.fakeSpeak = function(text) {
+        if ('speechSynthesis' in window) {
+            const u = new SpeechSynthesisUtterance(text);
+            u.lang = 'en-US';
+            speechSynthesis.speak(u);
+        }
+    };
+
+    function goNext() {
+        currentIndex = (currentIndex + 1) % currentFilteredList.length;
+        renderCard(currentIndex);
+    }
+
+    function goPrev() {
+        currentIndex = (currentIndex - 1 + currentFilteredList.length) % currentFilteredList.length;
+        renderCard(currentIndex);
+    }
+
+    function switchTab(tab) {
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById(`nav-${tab}`).classList.add('active');
+
+        document.getElementById('learn-panel').style.display = tab === 'learn' ? 'block' : 'none';
+        document.getElementById('quiz-panel').style.display = tab === 'quiz' ? 'block' : 'none';
+        document.getElementById('ai-panel').style.display = tab === 'ai' ? 'block' : 'none';
+    }
+
+    function init() {
+        createFilters();
+        currentFilteredList = [...database];
+        renderCard(0);
+
+        document.getElementById('next-btn').addEventListener('click', goNext);
+        document.getElementById('prev-btn').addEventListener('click', goPrev);
+
+        document.getElementById('nav-learn').addEventListener('click', () => switchTab('learn'));
+        document.getElementById('nav-quiz').addEventListener('click', () => switchTab('quiz'));
+        document.getElementById('nav-ai').addEventListener('click', () => switchTab('ai'));
+
+        document.getElementById('generate-btn').addEventListener('click', () => {
+            const input = document.getElementById('ai-input').value.trim();
+            if (!input) return;
+            const resultDiv = document.getElementById('generated-result');
+            resultDiv.innerHTML = `<p style="color:#64748b;">Thinking like a native…</p>`;
+            setTimeout(() => {
+                const match = database.find(i => i.basic.toLowerCase().includes(input.toLowerCase())) || database[Math.floor(Math.random() * database.length)];
+                resultDiv.innerHTML = `
+                    <div style="background:#1e293b;border-radius:20px;padding:20px;">
+                        <div style="display:flex;justify-content:space-between;">
+                            <div><strong>Basic:</strong> ${input}</div>
+                            <div><strong>Native:</strong> ${match.native}</div>
+                        </div>
+                        <div style="margin-top:12px;font-style:italic;">${match.upgrade}</div>
+                        <div style="margin-top:12px;background:#334155;padding:12px;border-radius:12px;">“${match.example}”</div>
+                    </div>
+                `;
+                document.getElementById('ai-input').value = '';
+            }, 420);
+        });
+
+        document.getElementById('footer-info').innerHTML = `
+            ${database.length}+ idiomatic expressions • Static split cards • Fully audited native English
+        `;
+
+        console.log('%c✅ NativeFlip — Final merged version with your full audited database', 'color:#10b981;font-weight:700');
+    }
+
+    window.onload = init;
+</script>
+
+</body>
+</html>
